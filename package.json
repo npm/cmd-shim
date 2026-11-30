@@ -3,14 +3,15 @@
   "version": "9.0.2",
   "description": "Used in npm for command line application support",
   "scripts": {
-    "test": "tap",
-    "snap": "tap",
+    "test": "node --test './test/**/*.js'",
+    "snap": "node --test --test-update-snapshots './test/**/*.js'",
     "lint": "npm run eslint",
     "postlint": "template-oss-check",
     "template-oss-apply": "template-oss-apply --force",
     "lintfix": "npm run eslint -- --fix",
     "posttest": "npm run lint",
-    "eslint": "eslint \"**/*.{js,cjs,ts,mjs,jsx,tsx}\""
+    "eslint": "eslint \"**/*.{js,cjs,ts,mjs,jsx,tsx}\"",
+    "test:cover": "node --test --experimental-test-coverage --test-timeout=3000 --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 './test/**/*.js'"
   },
   "repository": {
     "type": "git",
@@ -19,23 +20,13 @@
   "license": "ISC",
   "devDependencies": {
     "@npmcli/eslint-config": "^7.0.0",
-    "@npmcli/template-oss": "5.1.1",
-    "tap": "^16.0.1"
+    "@npmcli/template-oss": "5.1.1"
   },
   "files": [
     "bin/",
     "lib/"
   ],
   "main": "lib/index.js",
-  "tap": {
-    "before": "test/00-setup.js",
-    "after": "test/zz-cleanup.js",
-    "check-coverage": true,
-    "nyc-arg": [
-      "--exclude",
-      "tap-snapshots/**"
-    ]
-  },
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
@@ -43,6 +34,7 @@
   "templateOSS": {
     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
     "version": "5.1.1",
-    "publish": true
+    "publish": true,
+    "testRunner": "node:test"
   }
 }
