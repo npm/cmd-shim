@@ -129,3 +129,20 @@ test('shebang with env -S', async t => {
   matchSnapshot(t, fs.readFileSync(to + '.cmd', 'utf8'), 'cmd')
   matchSnapshot(t, fs.readFileSync(to + '.ps1', 'utf8'), 'cmd')
 })
+
+test('cmd shim runs from a folder with & and ^ in its path', {
+  skip: process.platform !== 'win32' && 'the .cmd shim only runs on Windows',
+}, async t => {
+  const { spawnSync } = require('child_process')
+  const dir = path.resolve(fixtures, 'a&b^c')
+  const from = path.resolve(dir, 'cli.js')
+  const to = path.resolve(dir, 'node_modules', '.bin', 'cli')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(from, '#!/usr/bin/env node\nconsole.log(process.argv.slice(2).join())\n')
+  await cmdShim(from, to)
+  const { stdout } = spawnSync('cmd.exe', ['/d', '/s', '/c', `""${to}.cmd" one two"`], {
+    encoding: 'utf8',
+    windowsVerbatimArguments: true,
+  })
+  t.equal(stdout.trim(), 'one,two')
+})
